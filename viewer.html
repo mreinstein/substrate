@@ -36,9 +36,9 @@
 
         .outer-container {
             display: grid;
-            grid-template-columns: 1fr 240px;
+            grid-template-columns: minmax(0, 1fr);
             grid-template-rows: 1fr;
-            grid-template-areas: "preview toc";
+            grid-template-areas: "preview";
             grid-gap: 0px;
 
             margin-top: 48px;
@@ -47,6 +47,15 @@
             left: 0px;
             width: 100%;
             height: calc(100% - 48px);
+        }
+
+        .outer-container.has-toc {
+            grid-template-columns: 1fr 240px;
+            grid-template-areas: "preview toc";
+        }
+
+        .outer-container:not(.has-toc) .toc {
+            display: none;
         }
 
         .preview-pane {
@@ -212,6 +221,7 @@ async function buildSource (sourceUrl) {
 
 
 async function main () {
+    const container = document.querySelector('.outer-container')
     const iframe = document.querySelector('iframe')
 
     const connection = new EventSource(`/sse`, { withCredentials: false })
@@ -231,6 +241,7 @@ async function main () {
 
             iframe.onload = function () {
                 const headings = iframe.contentDocument.querySelectorAll('h1,h2,h3,h4')
+                container.classList.toggle('has-toc', headings.length > 0)
 
                 model.tableOfContents.length = 0
                 for (const h of headings) {
